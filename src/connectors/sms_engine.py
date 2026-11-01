@@ -11,22 +11,27 @@ ELKS_API_USER = os.getenv("ELKS_API_USER")
 ELKS_API_PASSWORD = os.getenv("ELKS_API_PASSWORD")
 ELKS_FROM_NUMBER = os.getenv("ELKS_FROM_NUMBER", "MimerTech")
 
-async def send_speed_to_lead_sms(phone_number: str, name: str, industry: str) -> bool:
+async def send_speed_to_lead_sms(
+    phone_number: str, 
+    name: str, 
+    industry: str, 
+    booking_url: str = "https://kundens-bokningssida.se"
+) -> bool:
     """
     Dispatches a real-time Speed-to-Lead SMS via 46elks (<10s latency).
-    Falls back to console log if API credentials are not yet present.
+    Tailors the booking link dynamically to the client's site or Lovable landing page.
     """
+    industry_display = industry.lower()
+
     message = (
-        f"Hej {name}! Tack för din förfrågan gällande {industry}. "
+        f"Hej {name}! Tack för din förfrågan gällande {industry_display}. "
         f"Vi försöker nå dig per telefon strax, men du kan även svara på detta SMS "
-        f"eller boka en tid direkt här: https://mimer.ai/boka"
+        f"eller boka en tid direkt här: {booking_url}"
     )
 
-    # Fallback dry-run mode if credentials are missing
     if not ELKS_API_USER or not ELKS_API_PASSWORD or "uXXXX" in ELKS_API_USER:
         print(f"\n[46ELKS DRY-RUN LOG] -> {phone_number}:")
-        print(f"'{message}'")
-        print("(Set live ELKS_API_USER and ELKS_API_PASSWORD in .env to deliver real SMS)\n")
+        print(f"'{message}'\n")
         return True
 
     url = "https://api.46elks.com/a1/sms"
