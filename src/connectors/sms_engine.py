@@ -1,12 +1,16 @@
 import os
 import logging
 import httpx
+from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+# Force-load .env explicitly from the project root directory
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+load_dotenv(ROOT_DIR / ".env", override=True)
 
 logger = logging.getLogger("mimer.sms")
 
+# Clean new project 46elks variables
 ELKS_API_USER = os.getenv("ELKS_API_USER")
 ELKS_API_PASSWORD = os.getenv("ELKS_API_PASSWORD")
 ELKS_FROM_NUMBER = os.getenv("ELKS_FROM_NUMBER", "MimerTech")
@@ -35,7 +39,7 @@ async def reply_to_incoming_sms(
     booking_url: str = "https://mimertech.com/boka"
 ) -> bool:
     """
-    Automated Two-Way Reply Engine (Module 3).
+    Automated Two-Way Reply Engine.
     Parses intent from customer reply and dispatches appropriate follow-up text.
     """
     msg_lower = customer_message.lower()
