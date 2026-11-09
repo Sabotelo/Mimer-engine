@@ -2,7 +2,7 @@ import os
 import logging
 from dotenv import load_dotenv
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, cli
-from livekit.plugins import openai, silero
+from livekit.plugins import openai, silero, cartesia
 from personas import PERSONA_REGISTRY
 
 load_dotenv()
@@ -24,19 +24,23 @@ def parse_metadata(metadata_str: str) -> dict:
 @server.rtc_session(agent_name=os.getenv("AGENT_NAME", "mimer-service-advisor"))
 async def entrypoint(ctx: JobContext):
     logger.info(f"Ansluter agent till LiveKit-rum: {ctx.room.name}")
-    
+
     metadata = parse_metadata(ctx.job.metadata)
     industry = metadata.get("industry", "default")
     customer_name = metadata.get("name", "Kunden")
-    
+
     persona = PERSONA_REGISTRY.get(industry, PERSONA_REGISTRY["default"])
-    logger.info(f"Loaded persona for industry: '{industry}' ({persona['name']})")
+    logger.info(f"Loaded persona for industry: '{industry}' ('{persona['name']}')")
 
     session = AgentSession(
         vad=silero.VAD.load(),
         stt=openai.STT(),
         llm=openai.LLM(model="gpt-4o"),
-        tts=openai.TTS(),
+        tts=cartesia.TTS(
+            api_key=os.environ.get("CARTESIA_API_KEY"),
+            model="sonic-3.6",
+            voice="bcdcad6d-4eb6-4a71-89fd-1ae2ce9f95d8"
+        ),
     )
 
     agent = Agent(
@@ -50,4 +54,3 @@ async def entrypoint(ctx: JobContext):
 
 if __name__ == "__main__":
     cli.run_app(server)
-    
